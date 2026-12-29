@@ -341,8 +341,8 @@ namespace CtaFamille
             Longueur("Bord_Cadre", 80);
 
             // Registres de reprise (A2) et de soufflage (J) : section libre 1000 × 840, cadre-bride 38 mm.
-            Longueur("Largeur_Ouverture", 1581);
-            Longueur("Hauteur_Ouverture", 850);
+            Longueur("Largeur_Ouverture", 800);
+            Longueur("Hauteur_Ouverture", 345);
             Longueur("Bord_Bride", 38);
             Longueur("Epaisseur_Bride", 20);
             Longueur("Paroi_Registre", 15);
@@ -353,16 +353,16 @@ namespace CtaFamille
             Longueur("Hauteur_Actionneur", 150);
 
             // Registre d'air neuf A1 en toiture : section 345 × 700, hauteur 180, brides 421 × 776.
-            Longueur("Position_Registre_AN", 896.8);
-            Longueur("Longueur_Registre_AN", 736.8);
-            Longueur("Largeur_Registre_AN", 1785);
-            Longueur("Hauteur_Registre_AN", 200);
-            Longueur("Position_Reprise_Toit", 120);
-            Longueur("Longueur_Reprise_Toit", 736.8);
-            Longueur("Largeur_Reprise_Toit", 1785);
-            Longueur("Position_Soufflage_Toit", 5383.2);
-            Longueur("Longueur_Soufflage_Toit", 736.8);
-            Longueur("Largeur_Soufflage_Toit", 1785);
+            Longueur("Position_Registre_AN", 150);
+            Longueur("Longueur_Registre_AN", 675);
+            Longueur("Largeur_Registre_AN", 1800);
+            Longueur("Hauteur_Registre_AN", 180);
+            Longueur("Position_Reprise_Toit", 150);
+            Longueur("Longueur_Reprise_Toit", 675);
+            Longueur("Largeur_Reprise_Toit", 1800);
+            Longueur("Position_Soufflage_Toit", 5435);
+            Longueur("Longueur_Soufflage_Toit", 675);
+            Longueur("Largeur_Soufflage_Toit", 1800);
             Longueur("Epaisseur_Bride_AN", 12.7);
             Longueur("Position_Lame_AN", 24);
 
@@ -507,7 +507,7 @@ namespace CtaFamille
                 Ajouter(visNom, GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, false);
                 fm.Set(parametres[visNom], visNom.Contains("Toit") || visNom == "Afficher_Joue_Pleine_Entree" || visNom == "Afficher_Joue_Pleine_Sortie" ? 1 : 0);
             }
-            // Référence CTA 01 : reprise + air neuf + soufflage en toiture.
+            // Référence CTA 01 : le DXF dessine un registre de toiture à chaque extrémité.
             fm.Set(parametres["Afficher_Reprise_Toit"], 1);
             fm.Set(parametres["Afficher_AN_Toit"], 1);
             fm.Set(parametres["Afficher_Soufflage_Toit"], 1);

@@ -139,26 +139,25 @@ namespace CtaFamille
                         premierNouveau = false;
 
                         Appliquer(fm, doc, v);
-                        try { doc.Regenerate(); }
-                        catch (Exception rex) { journal.Ligne("regen warn " + v.TypeName + " : " + rex.Message); }
                         t.Commit();
                     }
                     existants.Add(v.TypeName);
                     ok++;
                     ajoutes++;
                     journal.Ligne("TYPE OK " + v.TypeName);
-
-                    // Checkpoint apres chaque type ajoute (reprise apres freeze Revit).
-                    try
+                    if (ajoutes % 5 == 0)
                     {
-                        string chk = Path.Combine(BuildDir(), "CTA_checkpoint.rfa");
-                        SaveAsOptions sco = new SaveAsOptions();
-                        sco.OverwriteExistingFile = true;
-                        sco.MaximumBackups = 1;
-                        doc.SaveAs(chk, sco);
-                        journal.Ligne("CHECKPOINT +" + ajoutes + " -> " + chk);
+                        try
+                        {
+                            string chk = Path.Combine(BuildDir(), "CTA_checkpoint.rfa");
+                            SaveAsOptions sco = new SaveAsOptions();
+                            sco.OverwriteExistingFile = true;
+                            sco.MaximumBackups = 1;
+                            doc.SaveAs(chk, sco);
+                            journal.Ligne("CHECKPOINT +" + ajoutes);
+                        }
+                        catch (Exception exChk) { journal.Ligne("checkpoint warn : " + exChk.Message); }
                     }
-                    catch (Exception exChk) { journal.Ligne("checkpoint warn : " + exChk.Message); }
                 }
 
                 string tmp = Path.Combine(BuildDir(), "CTA_build.rfa");

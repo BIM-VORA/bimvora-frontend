@@ -7,12 +7,12 @@ Sources :
 
 Règles :
   - Les dimensions générales = caisson de la fiche (registres exclus).
-  - Chaque registre de bout ajoute 200 mm en longueur, hors dimensions générales.
-  - Chaque registre de toiture ajoute 200 mm en hauteur, hors dimensions générales.
-  - Les orifices et les piquages EG/EC sont adaptés à la géométrie du caisson,
-    d'après le détail de sens, sans reprendre les sections de registres de la fiche.
-  - Extracteurs : brides de raccordement (pas de registre 200 mm), 2 portes,
-    portes / cadres / armoire proportionnés au caisson.
+  - Faces de raccordement : BIOXPERT-DETAIL CTA.pdf.
+  - Cotes des registres, brides, piquages et ouvertures : DXF de chaque unité.
+    Cadre extérieur mesuré sur le plan et l'élévation ; bride 38 mm ; section libre = cadre − 76 mm.
+  - Registre de bout CTA : 180 mm. Bride d'extracteur : 30 mm.
+  - Registre de toiture CTA : 180 mm. Bride de toiture extracteur : 60 mm.
+  - Extracteurs : 2 portes, pas d'hydraulique.
 """
 from __future__ import annotations
 
@@ -30,10 +30,13 @@ PDF_SEL = Path(
 OUT_JSON = Path(r"C:\Users\derra\Desktop\bim-lab\cta_eeu38672\revit\variantes_bioexpert_c.json")
 OUT_TABLE = Path(r"C:\Users\derra\Desktop\bim-lab\cta_eeu38672\rapport\tableau_cotes_bioxpert.md")
 
-REG = 200.0
+REG = 180.0
 MINI = 60.0
 CHASSIS = 140.0
-BRIDE_EXT = 60.0
+BRIDE_EXT = 30.0
+H_TOIT_CTA = 180.0
+H_TOIT_EXT = 60.0
+BRIDE = 38.0
 
 # Face de raccordement d'après BIOXPERT-DETAIL CTA.pdf
 # bout = extrémité ; toit = toiture ; None = absent
@@ -144,19 +147,49 @@ def lire_fiches():
     return fiches
 
 
-def ouvertures(largeur, h_corps, longueur, cat):
-    """Orifices adaptés au caisson, proportions du détail (pas les sections fiche)."""
-    if cat == "ext":
-        ouv_l = clamp(0.55 * largeur, 280, largeur - 160)
-        ouv_h = clamp(0.48 * h_corps, 220, h_corps - 140)
-        toit_l = clamp(0.28 * longueur, 320, 700)
-        toit_w = clamp(0.62 * largeur, 280, largeur - 140)
-    else:
-        ouv_l = clamp(0.62 * largeur, 360, largeur - 200)
-        ouv_h = clamp(0.52 * h_corps, 280, h_corps - 160)
-        toit_l = clamp(0.12 * longueur, 380, 820)
-        toit_w = clamp(0.70 * largeur, 400, largeur - 180)
-    return ouv_l, ouv_h, toit_l, toit_w
+# Cotes DXF, cadre extérieur en mm.
+# toit = (longueur, largeur) du registre de toiture
+# bout = (largeur, hauteur) du piquage de bout
+# ret = retrait du cadre extérieur depuis la face du caisson
+COTES = {
+    "CTA 01": dict(toit=(751, 1876), ret=52),
+    "CTA 02": dict(toit=(421, 1876), ret=67),
+    "CTA 03": dict(bout=(876, 421)),
+    "CTA 04": dict(toit=(421, 876), ret=67),
+    "CTA 05": dict(toit=(586, 1876), ret=60),
+    "CTA 06": dict(toit=(421, 1276), ret=67),
+    "CTA 07": dict(toit=(421, 476), ret=67),
+    "CTA 08": dict(toit=(421, 1076), ret=67, bout=(776, 586)),
+    "CTA 09": dict(toit=(421, 476), ret=67, bout=(476, 421)),
+    "CTA Air Neuf 01": dict(toit=(586, 1076), ret=60),
+    "CTA Air Neuf 02": dict(bout=(776, 586)),
+    "CTA 12": dict(toit=(586, 1676), ret=60, bout=(1276, 751)),
+    "CTA 13": dict(toit=(586, 1476), ret=60, bout=(1076, 916)),
+    "CTA 14": dict(toit=(421, 1676), ret=67, bout=(876, 751)),
+    "CTA 15": dict(toit=(421, 1076), ret=67, bout=(676, 586)),
+    "CTA 16 TAN": dict(toit=(586, 776), ret=60, bout=(676, 751)),
+    "CTA 17": dict(toit=(586, 1476), ret=60, bout=(1076, 751)),
+    "CTA Air Neuf 03": dict(toit=(421, 1876), ret=67),
+    "Extracteur 01": dict(bout=(1058, 554)),
+    "Extracteur 02": dict(bout=(776, 407)),
+    "Extracteur 03": dict(bout=(526, 305)),
+    "Extracteur 04": dict(bout=(526, 305)),
+    "Extracteur 05": dict(bout=(1058, 385)),
+    "Extracteur 06": dict(bout=(563, 362), toit=(305, 711), ret_s=125),
+    "Extracteur 07": dict(bout=(483, 305)),
+    "Extracteur 08": dict(bout=(711, 374)),
+    "Extracteur 09": dict(bout=(483, 305)),
+    "Extracteur 12": dict(bout=(1058, 385)),
+    "Extracteur 13": dict(bout=(1058, 362), toit=(330, 1202), ret_s=162),
+    "Extracteur 14": dict(bout=(758, 383), toit=(332, 874), ret_s=136),
+    "Extracteur 15": dict(bout=(526, 330)),
+    "Extracteur 16": dict(bout=(776, 1079), toit=(563, 1206), ret=71),
+    "Extracteur 17": dict(bout=(1058, 341), toit=(547, 1206), ret=54),
+}
+
+
+def libre(ext):
+    return ext - 2 * BRIDE
 
 
 def portes_cta(longueur, reg_e, n_portes, jeu_coffret):
@@ -224,7 +257,7 @@ def variante(f):
         # brides, pas registres 200
         reg_e = BRIDE_EXT if rep_bout else MINI
         reg_s = BRIDE_EXT if sou_bout else MINI
-        h_toit = BRIDE_EXT if (rep_toit or sou_toit) else MINI
+        h_toit = H_TOIT_EXT if (rep_toit or sou_toit) else MINI
     else:
         rep_bout = topo.get("rep") == "bout"
         rep_toit = topo.get("rep") == "toit"
@@ -234,9 +267,27 @@ def variante(f):
         sou_toit = topo.get("sou") == "toit"
         reg_e = REG if (rep_bout or an_bout) else MINI
         reg_s = REG if sou_bout else MINI
-        h_toit = REG if (rep_toit or an_toit or sou_toit) else MINI
+        h_toit = H_TOIT_CTA if (rep_toit or an_toit or sou_toit) else MINI
 
-    ouv_l, ouv_h, toit_l, toit_w = ouvertures(largeur, h_corps, corps, cat)
+    cote = COTES[f["type_name"]]
+    if "bout" in cote:
+        ouv_l = libre(cote["bout"][0])
+        ouv_h = libre(cote["bout"][1])
+    else:
+        ouv_l = min(largeur - 200, 400)
+        ouv_h = min(h_corps - 160, 280)
+    if "toit" in cote:
+        toit_l = libre(cote["toit"][0])
+        toit_w = libre(cote["toit"][1])
+    else:
+        toit_l = 300
+        toit_w = min(largeur - 180, 400)
+    if ouv_l < 180 or ouv_h < 160 or toit_l < 150 or toit_w < 150:
+        raise SystemExit(f"cote trop petite {f['type_name']} {ouv_l}x{ouv_h} toit {toit_l}x{toit_w}")
+    if ouv_l > largeur - 80 or ouv_h > h_corps - 40:
+        raise SystemExit(f"ouverture hors caisson {f['type_name']} {ouv_l}x{ouv_h} dans {largeur}x{h_corps}")
+    if toit_w > largeur - 40:
+        raise SystemExit(f"toiture hors caisson {f['type_name']} {toit_w} > {largeur}")
 
     # modules
     m1 = round(corps * 0.36, 1)
@@ -249,24 +300,16 @@ def variante(f):
     if cat == "ext" and h_toit > MINI - 0.1 and (rep_toit or sou_toit):
         haut_ht = h_fiche + h_toit
 
-    # positions toiture, depuis face de reprise du caisson, puis décalées du registre d'entrée
+    # Position = début de la section libre, depuis la face de reprise du modèle.
     x0 = reg_e
-    if cat == "ext":
-        pos_rep_toit = x0 + 80
-        pos_an = x0 + 80
-        pos_sou_toit = x0 + corps - toit_l - 80
-    else:
-        # reprise et air neuf côte à côte sur le module d'entrée si les deux sont en toiture
-        if rep_toit and an_toit:
-            pos_rep_toit = x0 + 60
-            pos_an = x0 + 60 + toit_l + 40
-        elif rep_toit:
-            pos_rep_toit = x0 + 80
-            pos_an = x0 + 80
-        else:
-            pos_rep_toit = x0 + 80
-            pos_an = x0 + 80
-        pos_sou_toit = x0 + corps - toit_l - 80
+    ret_e = float(cote.get("ret", 60))
+    ret_s = float(cote.get("ret_s", cote.get("ret", 60)))
+    pos_rep_toit = x0 + ret_e + BRIDE
+    pos_an = x0 + ret_e + BRIDE
+    pos_sou_toit = x0 + corps - ret_s - (toit_l + 2 * BRIDE) + BRIDE
+    # Le DXF dessine un seul registre à l'entrée. Reprise et air neuf y sont
+    # superposés au même emplacement et à la même cote, pour garder les deux raccords.
+    an_toit_visible = an_toit
 
     bat_c = x0 + corps * 0.28
     if cat == "ext":
@@ -363,7 +406,7 @@ def variante(f):
         "Afficher_AN_Bout": yn(an_bout),
         "Afficher_Soufflage_Bout": yn(sou_bout),
         "Afficher_Reprise_Toit": yn(rep_toit),
-        "Afficher_AN_Toit": yn(an_toit),
+        "Afficher_AN_Toit": yn(an_toit_visible),
         "Afficher_Soufflage_Toit": yn(sou_toit),
         "Afficher_Entree_Bout": yn(ouv_entree),
     }
@@ -411,11 +454,12 @@ def table(variants):
         "# CTA BIOXPERT — tableau de cotes",
         "",
         "Dimensions générales = caisson fiche TROX (SELECTION CTA.pdf).",
-        "Registres exclus des dimensions générales : +200 mm par registre de bout (longueur),",
-        "+200 mm si au moins un registre de toiture (hauteur).",
-        "Extracteurs : brides 60 mm, pas de registre 200 mm.",
+        "Faces de raccordement : BIOXPERT-DETAIL CTA.pdf.",
+        "Cotes des registres et piquages : DXF de chaque unité. Section libre = cadre extérieur − 76 mm (bride 38 mm).",
+        "Registres CTA exclus des dimensions générales : +180 mm par registre de bout, +180 mm si registre de toiture.",
+        "Extracteurs : brides de bout 30 mm, bride de toiture 60 mm.",
         "Les bouts sans registre gardent une réservation géométrique de 60 mm, hors cote générale.",
-        "Orifices adaptés au caisson d'après BIOXPERT-DETAIL CTA.pdf.",
+        "Si le détail place reprise et air neuf en toiture, le DXF ne dessine qu'un registre d'entrée. Les deux raccords reprennent cette cote et cet emplacement.",
         "",
         "| Type | Caisson L×l×H (mm) | HT L (mm) | HT H (mm) | Raccordements | Orifice bout L×H | Orifice toit L×l |",
         "|---|---|---:|---:|---|---|---|",

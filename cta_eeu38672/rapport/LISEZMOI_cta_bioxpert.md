@@ -5,11 +5,11 @@ Famille régénérée sous Revit 2024 : `CTA BIOXPERT.rfa` (33 types).
 ## Règles appliquées
 
 1. Dimensions générales = caisson de `SELECTION CTA.pdf` (Largeur × Hauteur × Longueur).
-2. Registres exclus du caisson : +200 mm de longueur par registre de bout ; +200 mm de hauteur si au moins un registre de toiture.
-3. Extracteurs : brides 60 mm, sans registre 200 mm, 2 portes, pas d'hydraulique.
-4. Faces de raccordement d'après `BIOXPERT-DETAIL CTA.pdf`. Orifices proportionnés au caisson, pas aux sections de registre de la fiche.
-5. Portes, dormants et coffret réduits ; extracteurs proportionnés à la hauteur du caisson.
-6. Piquages EG / EC côté accès, au droit de la batterie. DN 65 eau glacée, DN 32 condensats.
+2. Faces de raccordement = `BIOXPERT-DETAIL CTA.pdf`.
+3. Cotes des registres, brides, piquages et ouvertures = DXF de chaque unité. Le cadre extérieur est mesuré sur le plan et l'élévation. La bride est de 38 mm. La section libre vaut le cadre extérieur moins 76 mm.
+4. Registre de bout CTA : 180 mm, hors caisson. Registre de toiture CTA : 180 mm au-dessus du caisson.
+5. Extracteurs : bride de bout 30 mm, bride de toiture 60 mm, 2 portes, pas d'hydraulique.
+6. Portes, dormants et coffret réduits. Piquages EG / EC côté accès, au droit de la batterie. DN 65 eau glacée, DN 32 condensats.
 
 ## Régénération locale
 
@@ -23,13 +23,11 @@ Puis, dans Revit 2024, l'add-in `CtaFamille` lit `revit/bin/job.txt` :
 - construction de la référence : gabarit Metric Mechanical Equipment, fichier de sortie, journal ;
 - types : `VARIANTES_MULTI` puis `VARIANTES_APPEND` avec `variantes_bioexpert_c.json`.
 
-## À confirmer
+## Points de lecture
 
-- Toiture : +200 mm en hauteur, une seule fois s'il y a au moins un registre de toiture. Le texte demandait +200 mm de longueur par registre.
-- Bouts sans registre : réservation géométrique de 60 mm conservée pour la stabilité Revit. Elle est hors cote générale, mais elle entre dans la longueur hors-tout du modèle.
-- CTA 03 : reprise et air neuf arrivent tous deux en bout. La famille n'a qu'une ouverture de bout, commune aux deux flux.
-- Portes et coffret : face Y+ pour tous les types. Le détail place parfois les portes sur l'autre face longue.
-- Diamètres EG / condensats absents du détail : DN 65 et DN 32 conservés.
-- Sélection actuelle : CTA 04 présent, pas de RE 05.
-- Remarque 1 450 mm du détail : largeurs de fiche conservées, sans réduction ni hausse de hauteur.
-- Cotes d'orifice : le détail n'est pas coté. Les sections sont des ratios du caisson.
+- Bouts sans registre : réservation géométrique de 60 mm conservée pour la stabilité Revit. Elle est hors cote générale.
+- CTA 03 : reprise et air neuf arrivent tous deux en bout. Le DXF dessine une ouverture de bout, reprise par la famille.
+- Si le détail place reprise et air neuf en toiture, le DXF ne dessine qu'un registre à l'entrée. Les deux raccords reprennent cette cote et cet emplacement.
+- Sur les CTA dont le détail place les raccordements en toiture, le DXF montre aussi un symbole de bout 376 × 421 mm, identique quelle que soit la largeur. Ce symbole n'est pas repris comme piquage.
+- Portes et coffret : face Y+ pour tous les types.
+- Remarque 1 450 mm du détail : largeurs de fiche conservées.
