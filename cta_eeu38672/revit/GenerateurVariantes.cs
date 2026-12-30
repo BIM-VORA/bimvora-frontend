@@ -18,6 +18,7 @@ namespace CtaFamille
         readonly string jsonPath;
         readonly bool multiTypes;
         readonly bool appendTypes;
+        readonly bool updateTypes;
         readonly string fichierUnique;
 
         public GenerateurVariantes(Application rvt)
@@ -25,14 +26,16 @@ namespace CtaFamille
             this.rvt = rvt;
             string job = Path.Combine(Path.GetDirectoryName(typeof(GenerateurVariantes).Assembly.Location), "job.txt");
             string[] lignes = File.ReadAllLines(job);
-            // VARIANTES | VARIANTES_MULTI | VARIANTES_APPEND
-            // 1: famille de référence .rfa  (ou CTA partiel si APPEND)
-            // 2: dossier de sortie  (ou chemin CTA.rfa si MULTI/APPEND)
+            // VARIANTES | VARIANTES_MULTI | VARIANTES_APPEND | VARIANTES_UPDATE
+            // 1: famille de référence .rfa  (ou CTA partiel si APPEND/UPDATE)
+            // 2: dossier de sortie  (ou chemin CTA.rfa si MULTI/APPEND/UPDATE)
             // 3: journal
             // 4: variantes_bioexpert_c.json
             string mode = lignes[0].Trim();
+            updateTypes = mode.Equals("VARIANTES_UPDATE", StringComparison.OrdinalIgnoreCase);
             multiTypes = mode.Equals("VARIANTES_MULTI", StringComparison.OrdinalIgnoreCase)
-                      || mode.Equals("VARIANTES_APPEND", StringComparison.OrdinalIgnoreCase);
+                      || mode.Equals("VARIANTES_APPEND", StringComparison.OrdinalIgnoreCase)
+                      || updateTypes;
             appendTypes = mode.Equals("VARIANTES_APPEND", StringComparison.OrdinalIgnoreCase);
             reference = lignes[1];
             if (multiTypes)
@@ -60,7 +63,7 @@ namespace CtaFamille
                 Directory.CreateDirectory(dossierSortie);
                 List<Variante> variantes = LireJson(File.ReadAllText(jsonPath));
                 journal.Ligne("référence " + reference);
-                journal.Ligne("mode " + (appendTypes ? "APPEND" : (multiTypes ? "MULTI_TYPES" : "FICHIERS_SEPARES")));
+                journal.Ligne("mode " + (updateTypes ? "UPDATE" : (appendTypes ? "APPEND" : (multiTypes ? "MULTI_TYPES" : "FICHIERS_SEPARES"))));
                 journal.Ligne("variantes " + variantes.Count);
                 if (multiTypes) GenererMulti(variantes);
                 else
@@ -111,7 +114,8 @@ namespace CtaFamille
                 for (int i = 0; i < variantes.Count; i++)
                 {
                     Variante v = variantes[i];
-                    if (appendTypes && existants.Contains(v.TypeName))
+                    bool deja = existants.Contains(v.TypeName);
+                    if (appendTypes && deja)
                     {
                         journal.Ligne("SKIP " + v.TypeName);
                         ok++;
@@ -127,7 +131,22 @@ namespace CtaFamille
                         t.SetFailureHandlingOptions(opts);
                         t.Start();
 
-                        if (!appendTypes && premierNouveau && ajoutes == 0)
+                        if (updateTypes && deja)
+                        {
+                            FamilyType cible = null;
+                            foreach (FamilyType ft in fm.Types)
+                            {
+                                if (ft != null && string.Equals(ft.Name, v.TypeName, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    cible = ft;
+                                    break;
+                                }
+                            }
+                            if (cible == null) throw new InvalidOperationException("type introuvable " + v.TypeName);
+                            fm.CurrentType = cible;
+                            journal.Ligne("MAJ " + v.TypeName);
+                        }
+                        else if (!appendTypes && !updateTypes && premierNouveau && ajoutes == 0)
                         {
                             if (fm.CurrentType != null) fm.RenameCurrentType(v.TypeName);
                             else fm.NewType(v.TypeName);
@@ -159,6 +178,15 @@ namespace CtaFamille
                         catch (Exception exChk) { journal.Ligne("checkpoint warn : " + exChk.Message); }
                     }
                 }
+
+                int nTypes = 0;
+                foreach (FamilyType ft in fm.Types)
+                {
+                    if (ft == null || string.IsNullOrEmpty(ft.Name)) continue;
+                    nTypes++;
+                    journal.Ligne("TYPE PRESENT " + ft.Name);
+                }
+                journal.Ligne("types presents " + nTypes);
 
                 string tmp = Path.Combine(BuildDir(), "CTA_build.rfa");
                 SaveAsOptions so = new SaveAsOptions();

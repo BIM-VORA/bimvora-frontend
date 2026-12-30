@@ -12,6 +12,8 @@
     "longueur_ht": 6260.0,
     "hauteur_ht": 1955.0,
     "raccordement": "reprise toit / AN toit / soufflage toit",
+    "registres": "1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit",
+    "registre_commun": true,
     "modules_fiche": 4,
     "masse_kg": 2875.0,
     "froid_kW": 120.0,
@@ -87,7 +89,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B01 CTA 01 — caisson 2550×1775×6140 mm ; hors tout L=6260 H=1955 mm ; reprise toit / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B01 CTA 01 — caisson 2550×1775×6140 mm ; hors tout L=6260 H=1955 mm ; 1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit"
   },
   {
     "id": "B02",
@@ -102,6 +104,8 @@
     "longueur_ht": 5400.0,
     "hauteur_ht": 1590.0,
     "raccordement": "reprise toit / AN toit / soufflage toit",
+    "registres": "1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit",
+    "registre_commun": true,
     "modules_fiche": 3,
     "masse_kg": 1885.0,
     "froid_kW": 70.0,
@@ -177,7 +181,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B02 CTA 02 — caisson 2120×1410×5280 mm ; hors tout L=5400 H=1590 mm ; reprise toit / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B02 CTA 02 — caisson 2120×1410×5280 mm ; hors tout L=5400 H=1590 mm ; 1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit"
   },
   {
     "id": "B03",
@@ -192,6 +196,8 @@
     "longueur_ht": 4990.0,
     "hauteur_ht": 980.0,
     "raccordement": "reprise bout / AN bout / soufflage bout",
+    "registres": "1 registre bout entrée commun reprise+air neuf, horizontal ; soufflage bout",
+    "registre_commun": true,
     "modules_fiche": 3,
     "masse_kg": 1197.0,
     "froid_kW": 45.0,
@@ -267,7 +273,7 @@
       "Afficher_Soufflage_Toit": 0.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B03 CTA 03 — caisson 1650×980×4630 mm ; hors tout L=4990 H=980 mm ; reprise bout / AN bout / soufflage bout"
+    "description": "BIO-EXPERT B03 CTA 03 — caisson 1650×980×4630 mm ; hors tout L=4990 H=980 mm ; 1 registre bout entrée commun reprise+air neuf, horizontal ; soufflage bout"
   },
   {
     "id": "B03",
@@ -282,6 +288,8 @@
     "longueur_ht": 5250.0,
     "hauteur_ht": 1160.0,
     "raccordement": "reprise toit / AN toit / soufflage toit",
+    "registres": "1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit",
+    "registre_commun": true,
     "modules_fiche": 3,
     "masse_kg": 1263.0,
     "froid_kW": 45.0,
@@ -357,7 +365,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B03 CTA 04 — caisson 1650×980×5130 mm ; hors tout L=5250 H=1160 mm ; reprise toit / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B03 CTA 04 — caisson 1650×980×5130 mm ; hors tout L=5250 H=1160 mm ; 1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit"
   },
   {
     "id": "B04",
@@ -372,6 +380,8 @@
     "longueur_ht": 6010.0,
     "hauteur_ht": 1775.0,
     "raccordement": "reprise toit / AN toit / soufflage toit",
+    "registres": "1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit",
+    "registre_commun": true,
     "modules_fiche": 4,
     "masse_kg": 2382.0,
     "froid_kW": 95.0,
@@ -447,7 +457,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B04 CTA 05 — caisson 2320×1595×5890 mm ; hors tout L=6010 H=1775 mm ; reprise toit / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B04 CTA 05 — caisson 2320×1595×5890 mm ; hors tout L=6010 H=1775 mm ; 1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit"
   },
   {
     "id": "B05",
@@ -462,6 +472,8 @@
     "longueur_ht": 4240.0,
     "hauteur_ht": 1280.0,
     "raccordement": "reprise toit / AN toit / soufflage toit",
+    "registres": "1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit",
+    "registre_commun": true,
     "modules_fiche": 2,
     "masse_kg": 1126.0,
     "froid_kW": 50.0,
@@ -537,7 +549,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B05 CTA 06 — caisson 1650×1100×4120 mm ; hors tout L=4240 H=1280 mm ; reprise toit / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B05 CTA 06 — caisson 1650×1100×4120 mm ; hors tout L=4240 H=1280 mm ; 1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit"
   },
   {
     "id": "B06",
@@ -552,6 +564,8 @@
     "longueur_ht": 5200.0,
     "hauteur_ht": 1110.0,
     "raccordement": "reprise toit / AN toit / soufflage toit",
+    "registres": "1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit",
+    "registre_commun": true,
     "modules_fiche": 3,
     "masse_kg": 1043.0,
     "froid_kW": 24.73,
@@ -627,7 +641,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B06 CTA 07 — caisson 1340×930×5080 mm ; hors tout L=5200 H=1110 mm ; reprise toit / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B06 CTA 07 — caisson 1340×930×5080 mm ; hors tout L=5200 H=1110 mm ; 1 registre toiture entrée commun reprise+air neuf, vers le bas ; soufflage toit"
   },
   {
     "id": "B07",
@@ -642,6 +656,8 @@
     "longueur_ht": 5240.0,
     "hauteur_ht": 1280.0,
     "raccordement": "reprise bout / AN toit / soufflage bout",
+    "registres": "reprise bout ; air neuf toit ; soufflage bout",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 1357.0,
     "froid_kW": 59.28,
@@ -717,7 +733,7 @@
       "Afficher_Soufflage_Toit": 0.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B07 CTA 08 — caisson 1650×1100×4880 mm ; hors tout L=5240 H=1280 mm ; reprise bout / AN toit / soufflage bout"
+    "description": "BIO-EXPERT B07 CTA 08 — caisson 1650×1100×4880 mm ; hors tout L=5240 H=1280 mm ; reprise bout ; air neuf toit ; soufflage bout"
   },
   {
     "id": "B08",
@@ -732,6 +748,8 @@
     "longueur_ht": 4840.0,
     "hauteur_ht": 1110.0,
     "raccordement": "reprise bout / AN toit / soufflage bout",
+    "registres": "reprise bout ; air neuf toit ; soufflage bout",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 837.0,
     "froid_kW": 29.68,
@@ -807,7 +825,7 @@
       "Afficher_Soufflage_Toit": 0.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B08 CTA 09 — caisson 1080×930×4480 mm ; hors tout L=4840 H=1110 mm ; reprise bout / AN toit / soufflage bout"
+    "description": "BIO-EXPERT B08 CTA 09 — caisson 1080×930×4480 mm ; hors tout L=4840 H=1110 mm ; reprise bout ; air neuf toit ; soufflage bout"
   },
   {
     "id": "B09",
@@ -822,6 +840,8 @@
     "longueur_ht": 4290.0,
     "hauteur_ht": 1590.0,
     "raccordement": "reprise — / AN toit / soufflage toit",
+    "registres": "air neuf toit ; soufflage toit ; pas de reprise",
+    "registre_commun": false,
     "modules_fiche": 2,
     "masse_kg": 1186.0,
     "froid_kW": 138.51,
@@ -897,7 +917,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B09 CTA Air Neuf 01 — caisson 1340×1410×4170 mm ; hors tout L=4290 H=1590 mm ; reprise — / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B09 CTA Air Neuf 01 — caisson 1340×1410×4170 mm ; hors tout L=4290 H=1590 mm ; air neuf toit ; soufflage toit ; pas de reprise"
   },
   {
     "id": "B10",
@@ -912,6 +932,8 @@
     "longueur_ht": 4540.0,
     "hauteur_ht": 980.0,
     "raccordement": "reprise — / AN bout / soufflage bout",
+    "registres": "air neuf bout ; soufflage bout ; pas de reprise",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 1148.0,
     "froid_kW": 109.81,
@@ -987,7 +1009,7 @@
       "Afficher_Soufflage_Toit": 0.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B10 CTA Air Neuf 02 — caisson 1650×980×4180 mm ; hors tout L=4540 H=980 mm ; reprise — / AN bout / soufflage bout"
+    "description": "BIO-EXPERT B10 CTA Air Neuf 02 — caisson 1650×980×4180 mm ; hors tout L=4540 H=980 mm ; air neuf bout ; soufflage bout ; pas de reprise"
   },
   {
     "id": "B11",
@@ -1002,6 +1024,8 @@
     "longueur_ht": 6130.0,
     "hauteur_ht": 1590.0,
     "raccordement": "reprise toit / AN bout / soufflage toit",
+    "registres": "reprise toit ; air neuf bout ; soufflage toit",
+    "registre_commun": false,
     "modules_fiche": 4,
     "masse_kg": 2303.0,
     "froid_kW": 90.0,
@@ -1077,7 +1101,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B11 CTA 12 — caisson 2320×1410×5890 mm ; hors tout L=6130 H=1590 mm ; reprise toit / AN bout / soufflage toit"
+    "description": "BIO-EXPERT B11 CTA 12 — caisson 2320×1410×5890 mm ; hors tout L=6130 H=1590 mm ; reprise toit ; air neuf bout ; soufflage toit"
   },
   {
     "id": "B12",
@@ -1092,6 +1116,8 @@
     "longueur_ht": 5490.0,
     "hauteur_ht": 1955.0,
     "raccordement": "reprise toit / AN bout / soufflage bout",
+    "registres": "reprise toit ; air neuf bout ; soufflage bout",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 2228.0,
     "froid_kW": 80.0,
@@ -1167,7 +1193,7 @@
       "Afficher_Soufflage_Toit": 0.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B12 CTA 13 — caisson 2120×1775×5130 mm ; hors tout L=5490 H=1955 mm ; reprise toit / AN bout / soufflage bout"
+    "description": "BIO-EXPERT B12 CTA 13 — caisson 2120×1775×5130 mm ; hors tout L=5490 H=1955 mm ; reprise toit ; air neuf bout ; soufflage bout"
   },
   {
     "id": "B13",
@@ -1182,6 +1208,8 @@
     "longueur_ht": 5370.0,
     "hauteur_ht": 1590.0,
     "raccordement": "reprise toit / AN bout / soufflage toit",
+    "registres": "reprise toit ; air neuf bout ; soufflage toit",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 1785.0,
     "froid_kW": 65.0,
@@ -1257,7 +1285,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B13 CTA 14 — caisson 1920×1410×5130 mm ; hors tout L=5370 H=1590 mm ; reprise toit / AN bout / soufflage toit"
+    "description": "BIO-EXPERT B13 CTA 14 — caisson 1920×1410×5130 mm ; hors tout L=5370 H=1590 mm ; reprise toit ; air neuf bout ; soufflage toit"
   },
   {
     "id": "B14",
@@ -1272,6 +1300,8 @@
     "longueur_ht": 4200.0,
     "hauteur_ht": 1160.0,
     "raccordement": "reprise toit / AN bout / soufflage toit",
+    "registres": "reprise toit ; air neuf bout ; soufflage toit",
+    "registre_commun": false,
     "modules_fiche": 1,
     "masse_kg": 999.0,
     "froid_kW": 45.0,
@@ -1347,7 +1377,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B14 CTA 15 — caisson 1650×980×3960 mm ; hors tout L=4200 H=1160 mm ; reprise toit / AN bout / soufflage toit"
+    "description": "BIO-EXPERT B14 CTA 15 — caisson 1650×980×3960 mm ; hors tout L=4200 H=1160 mm ; reprise toit ; air neuf bout ; soufflage toit"
   },
   {
     "id": "B15",
@@ -1362,6 +1392,8 @@
     "longueur_ht": 5770.0,
     "hauteur_ht": 1590.0,
     "raccordement": "reprise — / AN bout / soufflage toit",
+    "registres": "air neuf bout ; soufflage toit ; pas de reprise",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 1512.0,
     "froid_kW": 119.29,
@@ -1437,7 +1469,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B15 CTA 16 TAN — caisson 1340×1410×5530 mm ; hors tout L=5770 H=1590 mm ; reprise — / AN bout / soufflage toit"
+    "description": "BIO-EXPERT B15 CTA 16 TAN — caisson 1340×1410×5530 mm ; hors tout L=5770 H=1590 mm ; air neuf bout ; soufflage toit ; pas de reprise"
   },
   {
     "id": "B16",
@@ -1452,6 +1484,8 @@
     "longueur_ht": 5970.0,
     "hauteur_ht": 1590.0,
     "raccordement": "reprise toit / AN bout / soufflage toit",
+    "registres": "reprise toit ; air neuf bout ; soufflage toit",
+    "registre_commun": false,
     "modules_fiche": 3,
     "masse_kg": 2067.0,
     "froid_kW": 80.0,
@@ -1527,7 +1561,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 1.0
     },
-    "description": "BIO-EXPERT B16 CTA 17 — caisson 2120×1410×5730 mm ; hors tout L=5970 H=1590 mm ; reprise toit / AN bout / soufflage toit"
+    "description": "BIO-EXPERT B16 CTA 17 — caisson 2120×1410×5730 mm ; hors tout L=5970 H=1590 mm ; reprise toit ; air neuf bout ; soufflage toit"
   },
   {
     "id": "B17",
@@ -1542,6 +1576,8 @@
     "longueur_ht": 4340.0,
     "hauteur_ht": 1410.0,
     "raccordement": "reprise — / AN toit / soufflage toit",
+    "registres": "air neuf toit ; soufflage toit ; pas de reprise",
+    "registre_commun": false,
     "modules_fiche": 2,
     "masse_kg": 1457.0,
     "froid_kW": 160.0,
@@ -1617,7 +1653,7 @@
       "Afficher_Soufflage_Toit": 1.0,
       "Afficher_Entree_Bout": 0.0
     },
-    "description": "BIO-EXPERT B17 CTA Air Neuf 03 — caisson 2120×1230×4220 mm ; hors tout L=4340 H=1410 mm ; reprise — / AN toit / soufflage toit"
+    "description": "BIO-EXPERT B17 CTA Air Neuf 03 — caisson 2120×1230×4220 mm ; hors tout L=4340 H=1410 mm ; air neuf toit ; soufflage toit ; pas de reprise"
   },
   {
     "id": "B19",

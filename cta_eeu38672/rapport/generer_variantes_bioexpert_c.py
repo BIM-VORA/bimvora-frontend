@@ -307,8 +307,10 @@ def variante(f):
     pos_rep_toit = x0 + ret_e + BRIDE
     pos_an = x0 + ret_e + BRIDE
     pos_sou_toit = x0 + corps - ret_s - (toit_l + 2 * BRIDE) + BRIDE
-    # Le DXF dessine un seul registre à l'entrée. Reprise et air neuf y sont
-    # superposés au même emplacement et à la même cote, pour garder les deux raccords.
+    # Un registre commun = un seul volume. Les deux drapeaux restent vrais pour
+    # les connecteurs ; la famille masque le solide de reprise superposé.
+    commun_toit = cat != "ext" and rep_toit and an_toit
+    commun_bout = cat != "ext" and rep_bout and an_bout
     an_toit_visible = an_toit
 
     bat_c = x0 + corps * 0.28
@@ -416,7 +418,23 @@ def variante(f):
 
     if cat == "ext":
         raccord = f"extrait {face(topo.get('ext_in'))} / rejeté {face(topo.get('ext_out'))}"
+        registres = raccord
     else:
+        morceaux = []
+        if commun_toit:
+            morceaux.append("1 registre toiture entrée commun reprise+air neuf, vers le bas")
+        elif commun_bout:
+            morceaux.append("1 registre bout entrée commun reprise+air neuf, horizontal")
+        else:
+            if topo.get("rep"):
+                morceaux.append(f"reprise {topo.get('rep')}")
+            if topo.get("an"):
+                morceaux.append(f"air neuf {topo.get('an')}")
+        if topo.get("sou"):
+            morceaux.append(f"soufflage {topo.get('sou')}")
+        if not topo.get("rep"):
+            morceaux.append("pas de reprise")
+        registres = " ; ".join(morceaux)
         raccord = (
             f"reprise {face(topo.get('rep'))} / "
             f"AN {face(topo.get('an'))} / "
@@ -436,6 +454,8 @@ def variante(f):
         "longueur_ht": round(long_ht, 1),
         "hauteur_ht": round(haut_ht, 1),
         "raccordement": raccord,
+        "registres": registres,
+        "registre_commun": bool(commun_toit or commun_bout) if cat != "ext" else False,
         "modules_fiche": f["modules"],
         "masse_kg": f["masse_kg"],
         "froid_kW": f["froid_kW"],
@@ -444,7 +464,7 @@ def variante(f):
         "description": (
             f"BIO-EXPERT {f['id']} {f['type_name']} — caisson "
             f"{int(largeur)}×{int(h_fiche)}×{int(corps)} mm ; "
-            f"hors tout L={int(round(long_ht))} H={int(round(haut_ht))} mm ; {raccord}"
+            f"hors tout L={int(round(long_ht))} H={int(round(haut_ht))} mm ; {registres}"
         ),
     }
 
@@ -458,19 +478,36 @@ def table(variants):
         "Cotes des registres et piquages : DXF de chaque unité. Section libre = cadre extérieur − 76 mm (bride 38 mm).",
         "Registres CTA exclus des dimensions générales : +180 mm par registre de bout, +180 mm si registre de toiture.",
         "Extracteurs : brides de bout 30 mm, bride de toiture 60 mm.",
-        "Les bouts sans registre gardent une réservation géométrique de 60 mm, hors cote générale.",
-        "Si le détail place reprise et air neuf en toiture, le DXF ne dessine qu'un registre d'entrée. Les deux raccords reprennent cette cote et cet emplacement.",
+        "Les bouts sans registre gardent une réservation géométrique de 60 mm, hors cote générale. Elle n'apparaît ni comme ouverture ni comme piquage.",
+        "Registre commun : un seul volume visible. Reprise et air neuf peuvent rester deux connecteurs sur ce registre.",
         "",
-        "| Type | Caisson L×l×H (mm) | HT L (mm) | HT H (mm) | Raccordements | Orifice bout L×H | Orifice toit L×l |",
+        "| Type | Caisson L×l×H (mm) | HT L (mm) | HT H (mm) | Registres réels | Orifice bout L×H | Orifice toit L×l |",
         "|---|---|---:|---:|---|---|---|",
     ]
     for v in variants:
         p = v["parametres"]
+        bout_on = (
+            p.get("Afficher_Reprise_Bout", 0) >= 0.5
+            or p.get("Afficher_AN_Bout", 0) >= 0.5
+            or p.get("Afficher_Soufflage_Bout", 0) >= 0.5
+            or p.get("Afficher_Entree_Bout", 0) >= 0.5
+        )
+        toit_on = (
+            p.get("Afficher_Reprise_Toit", 0) >= 0.5
+            or p.get("Afficher_AN_Toit", 0) >= 0.5
+            or p.get("Afficher_Soufflage_Toit", 0) >= 0.5
+        )
+        orifice_bout = (
+            f"{int(p['Largeur_Ouverture'])}×{int(p['Hauteur_Ouverture'])}" if bout_on else "—"
+        )
+        orifice_toit = (
+            f"{int(p['Longueur_Registre_AN'])}×{int(p['Largeur_Registre_AN'])}" if toit_on else "—"
+        )
         lines.append(
             f"| {v['type_name']} | {int(v['longueur_fiche'])}×{int(v['largeur_ht'])}×{int(v['hauteur_fiche'])} "
-            f"| {int(v['longueur_ht'])} | {int(v['hauteur_ht'])} | {v['raccordement']} "
-            f"| {int(p['Largeur_Ouverture'])}×{int(p['Hauteur_Ouverture'])} "
-            f"| {int(p['Longueur_Registre_AN'])}×{int(p['Largeur_Registre_AN'])} |"
+            f"| {int(v['longueur_ht'])} | {int(v['hauteur_ht'])} | {v.get('registres', v['raccordement'])} "
+            f"| {orifice_bout} "
+            f"| {orifice_toit} |"
         )
     lines.append("")
     return "\n".join(lines)

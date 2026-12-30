@@ -68,8 +68,11 @@ namespace CtaFamille
             string mode = lignes.Length > 0 ? lignes[0].Trim() : "";
             if (mode.Equals("VARIANTES", StringComparison.OrdinalIgnoreCase)
                 || mode.Equals("VARIANTES_MULTI", StringComparison.OrdinalIgnoreCase)
-                || mode.Equals("VARIANTES_APPEND", StringComparison.OrdinalIgnoreCase))
+                || mode.Equals("VARIANTES_APPEND", StringComparison.OrdinalIgnoreCase)
+                || mode.Equals("VARIANTES_UPDATE", StringComparison.OrdinalIgnoreCase))
                 new GenerateurVariantes(app).Executer();
+            else if (mode.Equals("PIQUAGE", StringComparison.OrdinalIgnoreCase))
+                new ConstructeurPiquage(app).Executer();
             else
                 new Constructeur(app).Executer();
         }
@@ -156,6 +159,8 @@ namespace CtaFamille
         readonly List<Solide> solides = new List<Solide>();
         readonly Dictionary<string, Extrusion> nommes = new Dictionary<string, Extrusion>();
         readonly List<KeyValuePair<Element, string>> visibilites = new List<KeyValuePair<Element, string>>();
+        FamilySymbol symboleEntree;
+        FamilySymbol symboleSortie;
         readonly int[] compteurCotes = new int[3];
         int alignementsOk;
         int alignementsEchec;
@@ -517,6 +522,12 @@ namespace CtaFamille
             fm.Set(parametres["Afficher_Ouverture_Sortie"], 0);
             fm.Set(parametres["Afficher_Entree_Bout"], 0);
             fm.Set(parametres["Afficher_Soufflage_Bout"], 0);
+            // Un seul volume de toiture à l'entrée : si l'air neuf occupe déjà ce registre,
+            // le solide de reprise superposé reste masqué. Les connecteurs restent distincts.
+            Ajouter("Afficher_Toit_Reprise_Solide", GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, false);
+            Formule("Afficher_Toit_Reprise_Solide", "and(Afficher_Reprise_Toit, not(Afficher_AN_Toit))");
+            Ajouter("Afficher_Conn_Reprise_Toit_Commun", GroupTypeId.Visibility, SpecTypeId.Boolean.YesNo, false);
+            Formule("Afficher_Conn_Reprise_Toit_Commun", "and(Afficher_Reprise_Toit, Afficher_AN_Toit)");
 
             // Données MEP. Débits et pertes de charge absents du plan : 0 à renseigner.
             Ajouter("Débit_Soufflage", GroupTypeId.MechanicalAirflow, SpecTypeId.AirFlow, false);
@@ -1296,6 +1307,9 @@ namespace CtaFamille
                 "Peau_Avant", "Peau_Arriere", "Peau_Bas", "Peau_Haut");
             AnneauX("Cadre_Extremite_Soufflage", "profils", "profil", 'T', "Corps_Droite", "Bride_Soufflage_Int", "Avant", "Arriere", "Haut_Chassis", "Haut_Corps",
                 "Peau_Avant", "Peau_Arriere", "Peau_Bas", "Peau_Haut");
+            // La réservation de 60 mm sans registre ne doit pas se lire comme un cadre de piquage.
+            MarquerVisibilitePrefixe("Cadre_Extremite_Reprise", "Afficher_Entree_Bout");
+            MarquerVisibilitePrefixe("Cadre_Extremite_Soufflage", "Afficher_Soufflage_Bout");
 
             // Cadres intérieurs de jonction et cloison (visibles en coupe).
             AnneauX("Cadre_M1", "profils", "profil", 'T', "Cadre_M1_Gauche", "Cadre_M1_Droite", "Peau_Avant", "Peau_Arriere", "Peau_Bas", "Peau_Haut",
@@ -1326,7 +1340,7 @@ namespace CtaFamille
             MarquerVisibilitePrefixe("Bride_Haut_Air_Neuf", "Afficher_AN_Toit");
             MarquerVisibilitePrefixe("Lame_Air_Neuf_", "Afficher_AN_Toit");
             MarquerVisibilitePrefixe("Servomoteur_Air_Neuf", "Afficher_AN_Toit");
-            MarquerVisibilitePrefixe("Toit_Reprise_", "Afficher_Reprise_Toit");
+            MarquerVisibilitePrefixe("Toit_Reprise_", "Afficher_Toit_Reprise_Solide");
             MarquerVisibilitePrefixe("Toit_Soufflage_", "Afficher_Soufflage_Toit");
 
             for (int n = 1; n <= 4; n++)
@@ -1827,13 +1841,13 @@ namespace CtaFamille
         }
 
         // Connecteur rectangulaire : la largeur suit l'axe de BasisX du connecteur.
-        void ConnecteurGaine(string support, XYZ normal, DuctSystemType circuit, FlowDirectionType sens,
-            string description, Dictionary<char, string> tailles, string debit)
+        bool ConnecteurGaine(string support, XYZ normal, DuctSystemType circuit, FlowDirectionType sens,
+            string description, Dictionary<char, string> tailles, string debit, string visibilite)
         {
             try
             {
                 PlanarFace face = FaceExtreme(support, normal);
-                if (face == null) { journal.Ligne("connecteur sans face " + description); return; }
+                if (face == null) { journal.Ligne("connecteur sans face " + description); return false; }
                 ConnectorElement ce = ConnectorElement.CreateDuctConnector(doc, circuit, ConnectorProfileType.Rectangular, face.Reference);
                 XYZ bx = ce.CoordinateSystem.BasisX;
                 XYZ by = ce.CoordinateSystem.BasisY;
@@ -1849,10 +1863,28 @@ namespace CtaFamille
                 Lier(ce, BuiltInParameter.RBS_DUCT_FLOW_PARAM, debit, "débit " + description);
                 Parameter perte = ce.get_Parameter(BuiltInParameter.RBS_PRESSURE_DROP);
                 if (perte != null && !perte.IsReadOnly) Lier(ce, BuiltInParameter.RBS_PRESSURE_DROP, "Perte_Charge", "perte " + description);
+                if (visibilite != null)
+                {
+                    try
+                    {
+                        Parameter pv = ce.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+                        if (pv != null)
+                            fm.AssociateElementParameterToFamilyParameter(pv, parametres[visibilite]);
+                        else
+                            journal.Ligne("visibilité connecteur absente " + description);
+                    }
+                    catch (Exception exv) { journal.Ligne("visibilité connecteur " + description + " : " + exv.Message); }
+                }
                 journal.Ligne("connecteur gaine OK " + description + "  " + LireMm(pl).ToString("0") + "×" + LireMm(ph).ToString("0")
-                    + "  normale (" + ce.CoordinateSystem.BasisZ.X.ToString("0") + "," + ce.CoordinateSystem.BasisZ.Y.ToString("0") + "," + ce.CoordinateSystem.BasisZ.Z.ToString("0") + ")");
+                    + "  normale (" + ce.CoordinateSystem.BasisZ.X.ToString("0") + "," + ce.CoordinateSystem.BasisZ.Y.ToString("0") + "," + ce.CoordinateSystem.BasisZ.Z.ToString("0") + ")"
+                    + "  visibilité " + (visibilite ?? "toujours"));
+                return true;
             }
-            catch (Exception ex) { journal.Ligne("connecteur ECHEC " + description + " : " + ex.Message); }
+            catch (Exception ex)
+            {
+                journal.Ligne("connecteur ECHEC " + description + " : " + ex.Message);
+                return false;
+            }
         }
 
         static char AxeDe(XYZ v)
@@ -1902,18 +1934,27 @@ namespace CtaFamille
             doc.Regenerate();
             Dictionary<char, string> bout = new Dictionary<char, string> { { 'Y', "Largeur_Ouverture" }, { 'Z', "Hauteur_Ouverture" }, { 'X', "Largeur_Ouverture" } };
             Dictionary<char, string> toit = new Dictionary<char, string> { { 'Y', "Largeur_Registre_AN" }, { 'X', "Longueur_Registre_AN" }, { 'Z', "Longueur_Registre_AN" } };
-            ConnecteurGaine("Bride_Ext_Reprise", -XYZ.BasisX, DuctSystemType.ReturnAir, FlowDirectionType.In,
-                "REPRISE / AIR EXTRAIT — raccord de bout", bout, "Débit_Reprise");
-            ConnecteurGaine("Bride_Ext_Soufflage", XYZ.BasisX, DuctSystemType.SupplyAir, FlowDirectionType.Out,
-                "SOUFFLAGE / AIR REJETE — raccord de bout", bout, "Débit_Soufflage");
-            ConnecteurGaine("Bride_Haut_Air_Neuf", XYZ.BasisZ, DuctSystemType.ReturnAir, FlowDirectionType.In,
-                "AIR NEUF — registre de toiture", toit, "Débit_Air_Neuf");
-            Dictionary<char, string> toitRp = new Dictionary<char, string> { { 'Y', "Largeur_Reprise_Toit" }, { 'X', "Longueur_Reprise_Toit" }, { 'Z', "Longueur_Reprise_Toit" } };
-            Dictionary<char, string> toitSf = new Dictionary<char, string> { { 'Y', "Largeur_Soufflage_Toit" }, { 'X', "Longueur_Soufflage_Toit" }, { 'Z', "Longueur_Soufflage_Toit" } };
-            ConnecteurGaine("Toit_Reprise_BrideHaut", XYZ.BasisZ, DuctSystemType.ReturnAir, FlowDirectionType.In,
-                "REPRISE / AIR EXTRAIT — registre de toiture", toitRp, "Débit_Reprise");
-            ConnecteurGaine("Toit_Soufflage_BrideHaut", XYZ.BasisZ, DuctSystemType.SupplyAir, FlowDirectionType.Out,
-                "SOUFFLAGE / AIR REJETE — registre de toiture", toitSf, "Débit_Soufflage");
+            // Les connecteurs de gaine natifs n'ont pas de paramètre Visible.
+            // Chaque piquage est une famille imbriquée partagée, dont la visibilité suit le type.
+            bool pEntree = ChargerPiquage("CTA_Piquage_Entree.rfa", out symboleEntree);
+            bool pSortie = ChargerPiquage("CTA_Piquage_Sortie.rfa", out symboleSortie);
+            if (!pEntree || !pSortie)
+                journal.Ligne("piquage imbriqué absent — les connecteurs de gaine ne seront pas posés");
+            PoserPiquage(symboleEntree, "Bride_Ext_Reprise", -XYZ.BasisX,
+                "REPRISE / AIR EXTRAIT — raccord de bout", "Largeur_Ouverture", "Hauteur_Ouverture", "Afficher_Reprise_Bout");
+            PoserPiquage(symboleEntree, "Bride_Ext_Reprise", -XYZ.BasisX,
+                "AIR NEUF — raccord de bout", "Largeur_Ouverture", "Hauteur_Ouverture", "Afficher_AN_Bout");
+            PoserPiquage(symboleSortie, "Bride_Ext_Soufflage", XYZ.BasisX,
+                "SOUFFLAGE / AIR REJETE — raccord de bout", "Largeur_Ouverture", "Hauteur_Ouverture", "Afficher_Soufflage_Bout");
+            PoserPiquage(symboleEntree, "Bride_Haut_Air_Neuf", XYZ.BasisZ,
+                "AIR NEUF — registre de toiture", "Longueur_Registre_AN", "Largeur_Registre_AN", "Afficher_AN_Toit");
+            PoserPiquage(symboleEntree, "Toit_Reprise_BrideHaut", XYZ.BasisZ,
+                "REPRISE / AIR EXTRAIT — registre de toiture", "Longueur_Reprise_Toit", "Largeur_Reprise_Toit", "Afficher_Toit_Reprise_Solide");
+            PoserPiquage(symboleEntree, "Bride_Haut_Air_Neuf", XYZ.BasisZ,
+                "REPRISE / AIR EXTRAIT — registre de toiture commun", "Longueur_Registre_AN", "Largeur_Registre_AN", "Afficher_Conn_Reprise_Toit_Commun");
+            PoserPiquage(symboleSortie, "Toit_Soufflage_BrideHaut", XYZ.BasisZ,
+                "SOUFFLAGE / AIR REJETE — registre de toiture", "Longueur_Soufflage_Toit", "Largeur_Soufflage_Toit", "Afficher_Soufflage_Toit");
+            journal.Ligne("connecteurs gaine référence CTA 01 attendus visibles : reprise toiture, air neuf toiture, soufflage toiture");
 
             ConnecteurTube("Piquage_Depart_EG", PipeSystemType.SupplyHydronic, FlowDirectionType.In,
                 "Batterie froide C — entrée eau glacée 2 1/2\"", "Rayon_Batterie", "Débit_Eau_Glacée", "Afficher_Hydraulique");
@@ -2232,6 +2273,81 @@ namespace CtaFamille
             catch (Exception ex) { journal.Ligne("images ECHEC " + ex.Message); }
         }
 
+        bool ChargerPiquage(string fichier, out FamilySymbol symbole)
+        {
+            symbole = null;
+            string chemin = Path.Combine(Path.GetDirectoryName(sortie), fichier);
+            if (!File.Exists(chemin))
+            {
+                journal.Ligne("piquage introuvable " + chemin);
+                return false;
+            }
+            try
+            {
+                Family fam;
+                if (!doc.LoadFamily(chemin, out fam) || fam == null)
+                {
+                    journal.Ligne("chargement piquage ECHEC " + fichier);
+                    return false;
+                }
+                foreach (ElementId id in fam.GetFamilySymbolIds())
+                {
+                    symbole = doc.GetElement(id) as FamilySymbol;
+                    if (symbole != null) break;
+                }
+                if (symbole == null) return false;
+                if (!symbole.IsActive) symbole.Activate();
+                doc.Regenerate();
+                journal.Ligne("piquage chargé " + fichier);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                journal.Ligne("chargement piquage ECHEC " + fichier + " : " + ex.Message);
+                return false;
+            }
+        }
+
+        static Parameter ParametreNomme(Element e, string nom)
+        {
+            foreach (Parameter p in e.Parameters)
+            {
+                if (p.Definition != null && p.Definition.Name == nom) return p;
+            }
+            return null;
+        }
+
+        void PoserPiquage(FamilySymbol symbole, string support, XYZ normal, string description,
+            string largeur, string hauteur, string visibilite)
+        {
+            if (symbole == null) { journal.Ligne("connecteur sans symbole " + description); return; }
+            try
+            {
+                PlanarFace face = FaceExtreme(support, normal);
+                if (face == null) { journal.Ligne("connecteur sans face " + description); return; }
+                BoundingBoxUV bb = face.GetBoundingBox();
+                UV centreUv = new UV((bb.Min.U + bb.Max.U) / 2.0, (bb.Min.V + bb.Max.V) / 2.0);
+                XYZ centre = face.Evaluate(centreUv);
+                XYZ refDir = Math.Abs(normal.Z) > 0.9 ? XYZ.BasisX : XYZ.BasisZ;
+                FamilyInstance inst = doc.FamilyCreate.NewFamilyInstance(face.Reference, centre, refDir, symbole);
+                Parameter pVis = inst.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+                if (pVis != null)
+                    fm.AssociateElementParameterToFamilyParameter(pVis, parametres[visibilite]);
+                else
+                    journal.Ligne("visibilité piquage absente " + description);
+                Parameter pL = ParametreNomme(inst, "Largeur_Piquage");
+                Parameter pH = ParametreNomme(inst, "Hauteur_Piquage");
+                if (pL != null) fm.AssociateElementParameterToFamilyParameter(pL, parametres[largeur]);
+                if (pH != null) fm.AssociateElementParameterToFamilyParameter(pH, parametres[hauteur]);
+                Parameter pD = ParametreNomme(inst, "Description_Piquage");
+                if (pD != null && !pD.IsReadOnly) pD.Set(description);
+                journal.Ligne("connecteur gaine OK " + description
+                    + "  normale (" + normal.X.ToString("0") + "," + normal.Y.ToString("0") + "," + normal.Z.ToString("0") + ")"
+                    + "  visibilité " + visibilite);
+            }
+            catch (Exception ex) { journal.Ligne("connecteur ECHEC " + description + " : " + ex.Message); }
+        }
+
         ElementId Vue3D(Document p, ViewFamilyType vft, string nom, XYZ centre, XYZ decalage)
         {
             View3D v = View3D.CreateIsometric(p, vft.Id);
@@ -2246,6 +2362,135 @@ namespace CtaFamille
             foreach (BuiltInCategory bic in new[] { BuiltInCategory.OST_Levels, BuiltInCategory.OST_Grids, BuiltInCategory.OST_Cameras })
                 try { v.SetCategoryHidden(new ElementId(bic), true); } catch { }
             return v.Id;
+        }
+    }
+
+    // Famille face-based partagée : un connecteur de gaine dont la visibilité suit le type hôte.
+    class ConstructeurPiquage
+    {
+        readonly Application rvt;
+        readonly Journal journal;
+        readonly string dossier;
+        readonly string gabarit;
+
+        public ConstructeurPiquage(Application rvt)
+        {
+            this.rvt = rvt;
+            string job = Path.Combine(Path.GetDirectoryName(typeof(ConstructeurPiquage).Assembly.Location), "job.txt");
+            string[] lignes = File.ReadAllLines(job);
+            dossier = lignes[1];
+            journal = new Journal(lignes[2]);
+            AvalerAvertissements.Journal = journal;
+            gabarit = lignes[3];
+            try { File.Move(job, job + ".fait"); } catch { }
+        }
+
+        public void Executer()
+        {
+            try
+            {
+                Directory.CreateDirectory(dossier);
+                Creer("CTA_Piquage_Entree.rfa", DuctSystemType.ReturnAir, FlowDirectionType.In, "Entrée gaine");
+                Creer("CTA_Piquage_Sortie.rfa", DuctSystemType.SupplyAir, FlowDirectionType.Out, "Sortie gaine");
+                journal.Ligne("DONE");
+            }
+            catch (Exception ex)
+            {
+                journal.Ligne("FATAL " + ex);
+            }
+        }
+
+        void Creer(string fichier, DuctSystemType circuit, FlowDirectionType sens, string description)
+        {
+            Document doc = rvt.NewFamilyDocument(gabarit);
+            FamilyManager fm = doc.FamilyManager;
+            using (Transaction t = new Transaction(doc, "Piquage " + fichier))
+            {
+                t.Start();
+                if (fm.CurrentType == null) fm.NewType(description);
+                FamilyParameter largeur = fm.AddParameter("Largeur_Piquage", GroupTypeId.Geometry, SpecTypeId.Length, true);
+                FamilyParameter hauteur = fm.AddParameter("Hauteur_Piquage", GroupTypeId.Geometry, SpecTypeId.Length, true);
+                FamilyParameter desc = fm.AddParameter("Description_Piquage", GroupTypeId.IdentityData, SpecTypeId.String.Text, true);
+                fm.Set(largeur, 800 / 304.8);
+                fm.Set(hauteur, 345 / 304.8);
+                fm.Set(desc, description);
+
+                Parameter partage = doc.OwnerFamily.get_Parameter(BuiltInParameter.FAMILY_SHARED);
+                if (partage != null && !partage.IsReadOnly) partage.Set(1);
+
+                SketchPlane esquisse = PlanFace(doc);
+                double lx = 400 / 304.8;
+                double ly = 200 / 304.8;
+                CurveArray contour = new CurveArray();
+                XYZ a = new XYZ(-lx, -ly, 0), b = new XYZ(lx, -ly, 0), c = new XYZ(lx, ly, 0), d = new XYZ(-lx, ly, 0);
+                contour.Append(Line.CreateBound(a, b));
+                contour.Append(Line.CreateBound(b, c));
+                contour.Append(Line.CreateBound(c, d));
+                contour.Append(Line.CreateBound(d, a));
+                CurveArrArray profil = new CurveArrArray();
+                profil.Append(contour);
+                Extrusion pad = doc.FamilyCreate.NewExtrusion(true, profil, esquisse, 10 / 304.8);
+                try
+                {
+                    Parameter vis = pad.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+                    if (vis != null && !vis.IsReadOnly) vis.Set(0);
+                }
+                catch { }
+
+                doc.Regenerate();
+                PlanarFace face = FacePlusZ(pad);
+                if (face == null) throw new InvalidOperationException("face de piquage introuvable");
+                ConnectorElement ce = ConnectorElement.CreateDuctConnector(doc, circuit, ConnectorProfileType.Rectangular, face.Reference);
+                Parameter pw = ce.get_Parameter(BuiltInParameter.CONNECTOR_WIDTH);
+                Parameter ph = ce.get_Parameter(BuiltInParameter.CONNECTOR_HEIGHT);
+                if (pw != null) fm.AssociateElementParameterToFamilyParameter(pw, largeur);
+                if (ph != null) fm.AssociateElementParameterToFamilyParameter(ph, hauteur);
+                Parameter sensP = ce.get_Parameter(BuiltInParameter.RBS_DUCT_FLOW_DIRECTION_PARAM);
+                if (sensP != null && !sensP.IsReadOnly) sensP.Set((int)sens);
+                Parameter descP = ce.get_Parameter(BuiltInParameter.RBS_CONNECTOR_DESCRIPTION);
+                if (descP != null) fm.AssociateElementParameterToFamilyParameter(descP, desc);
+                t.Commit();
+            }
+            string chemin = Path.Combine(dossier, fichier);
+            SaveAsOptions so = new SaveAsOptions();
+            so.OverwriteExistingFile = true;
+            so.Compact = true;
+            doc.SaveAs(chemin, so);
+            doc.Close(false);
+            journal.Ligne("SAVED " + chemin);
+        }
+
+        static SketchPlane PlanFace(Document doc)
+        {
+            foreach (SketchPlane sp in new FilteredElementCollector(doc).OfClass(typeof(SketchPlane)).Cast<SketchPlane>())
+            {
+                try
+                {
+                    if (Math.Abs(sp.GetPlane().Normal.Z) > 0.9) return sp;
+                }
+                catch { }
+            }
+            return SketchPlane.Create(doc, Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero));
+        }
+
+        static PlanarFace FacePlusZ(Extrusion pad)
+        {
+            Options o = new Options();
+            o.ComputeReferences = true;
+            PlanarFace meilleur = null;
+            double z = double.MinValue;
+            foreach (GeometryObject go in pad.get_Geometry(o))
+            {
+                Solid s = go as Solid;
+                if (s == null) continue;
+                foreach (Face f in s.Faces)
+                {
+                    PlanarFace pf = f as PlanarFace;
+                    if (pf == null || pf.FaceNormal.Z < 0.9) continue;
+                    if (pf.Origin.Z > z) { z = pf.Origin.Z; meilleur = pf; }
+                }
+            }
+            return meilleur;
         }
     }
 }
